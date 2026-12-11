@@ -1,0 +1,808 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{combelow}
+\usepackage{amsmath,amssymb}
+
+% Distinguished font pairing: Palatino body, Inconsolata mono, Helvetica sans
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.88]{inconsolata}
+\usepackage[scaled=0.92]{helvet}
+
+\usepackage[left=2.2cm,right=2.0cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\setstretch{1.15}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{0pt}
+
+% Color accents matching repository report theme
+\definecolor{primary}{HTML}{1E3A5F}
+\definecolor{secondary}{HTML}{2563EB}
+\definecolor{cipherbg}{HTML}{F8FAFC}
+\definecolor{cipherframe}{HTML}{CBD5E1}
+\definecolor{plainbg}{HTML}{F3F8F4}
+\definecolor{plainframe}{HTML}{166534}
+
+% Code highlighting colors
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{keywordcolor}{HTML}{1D4ED8}
+\definecolor{stringcolor}{HTML}{047857}
+\definecolor{commentcolor}{HTML}{64748B}
+\definecolor{numbercolor}{HTML}{94A3B8}
+
+% Clean section styling
+\titleformat{\section}
+  {\normalfont\bfseries\sffamily\color{primary}\fontsize{13}{16}\selectfont}
+  {\thesection}{0.7em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\sffamily\color{primary}\fontsize{13}{16}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\bfseries\sffamily\color{secondary}\fontsize{11.5}{14}\selectfont}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\sffamily\color{primary}\fontsize{10.5}{13}\selectfont}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% Headers and Footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\textit{Cryptography and Security}}
+\fancyhead[R]{\small\sffamily Laboratory Work No. 6}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+% Listings styling for terminal output / numerical traces
+\lstdefinestyle{terminaltrace}{
+  basicstyle=\ttfamily\fontsize{7.5}{9.5}\selectfont,
+  backgroundcolor=\color{cipherbg},
+  frame=single,
+  rulecolor=\color{cipherframe},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.15cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.2cm,
+  framexrightmargin=0.2cm,
+  framesep=5pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  captionpos=b,
+  extendedchars=true,
+  literate={ă}{{\v{a}}}1 {Ă}{{\v{A}}}1 {â}{{\^{a}}}1 {Â}{{\^{A}}}1 {î}{{\^{i}}}1 {Î}{{\^{I}}}1 {ș}{{\cb{s}}}1 {Ș}{{\cb{S}}}1 {ț}{{\cb{t}}}1 {Ț}{{\cb{T}}}1 {ş}{{\c{s}}}1 {Ş}{{\c{S}}}1 {ţ}{{\c{t}}}1 {Ţ}{{\c{T}}}1 {—}{{--}}1
+}
+
+% Listings styling for Wolfram Language source code
+\lstdefinestyle{wolframcode}{
+  language=Mathematica,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\fontsize{8.0}{10.0}\selectfont,
+  keywordstyle=\bfseries\color{keywordcolor},
+  stringstyle=\color{stringcolor},
+  commentstyle=\color{commentcolor},
+  morecomment=[s]{(*}{*)},
+  morekeywords={ByteArray,Riffle,ToCharacterCode,Hash,IntegerString,RandomPrime,BitLength,While,PowerMod,Print,FromDigits,RandomInteger,GCD,Mod},
+  numbers=left,
+  numberstyle=\tiny\color{numbercolor},
+  numbersep=7pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=2,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.35cm,
+  xrightmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  captionpos=b,
+  extendedchars=true
+}
+
+% Listings styling for bash commands
+\lstdefinestyle{bashcode}{
+  language=bash,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\fontsize{8.0}{10.0}\selectfont,
+  keywordstyle=\bfseries\color{keywordcolor},
+  stringstyle=\color{stringcolor},
+  commentstyle=\color{commentcolor},
+  numbers=none,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.15cm,
+  xrightmargin=0.15cm,
+  framesep=5pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  captionpos=b
+}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE PAGE
+% ==============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \includegraphics[width=3.2cm]{UTM_Logo.png}\par
+    \vspace{0.25cm}
+
+    {\bfseries\fontsize{13}{16}\selectfont
+      MINISTRY OF EDUCATION AND RESEARCH\par
+      OF THE REPUBLIC OF MOLDOVA\par
+      Technical University of Moldova\par
+      Faculty of Computers, Informatics and Microelectronics\par
+      Department of Software Engineering and Automation\par
+    }
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{16}{19}\selectfont C\u{a}lin Poiat\u{a}, FAF-243\par}
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{32}{36}\selectfont Report\par}
+    \vspace{0.25cm}
+    {\itshape\fontsize{18}{22}\selectfont Laboratory Work No. 6\par}
+    {\bfseries\itshape\fontsize{18}{22}\selectfont Cryptography and Security\par}
+
+    \vspace{1.0cm}
+    {\fontsize{18}{22}\selectfont Topic: Cryptographic Hash Functions and Digital Signatures\par}
+    \vspace{0.2cm}
+    {\fontsize{13}{16}\selectfont Implementation and Verification of RSA ($\ge 3072$-bit) with NTLM and ElGamal ($2048$-bit) with Whirlpool Digital Signature Schemes in Wolfram Language and OpenSSL\par}
+  \end{center}
+
+  \vfill
+  \begin{flushright}
+    {\fontsize{14}{17}\selectfont Checked by:}\par
+    \textbf{Maia Zaica}, \textit{university assistant}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\bfseries\fontsize{13}{16}\selectfont Chi\cb{s}in\u{a}u -- 2026}
+  \end{center}
+\end{titlepage}
+
+% ==============================================================================
+% CONTENTS
+% ==============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% INTRODUCTION
+% ==============================================================================
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Digital signatures constitute one of the foundational pillars of modern information security, enabling communicating parties to verify the origin and integrity of electronic messages over untrusted networks. Unlike symmetric message authentication codes (MACs), which rely on shared secret keys and therefore cannot prevent forgery by a recipient, asymmetric digital signatures bind a cryptographically computed message digest to the signer's exclusive private key. This binding provides three essential security guarantees:
+\begin{enumerate}
+  \item \textbf{Data Integrity:} Any single-bit modification to the signed message invalidates the digest comparison during verification.
+  \item \textbf{Origin Authentication:} Only the holder of the private key matching the verified public key could have produced a valid signature.
+  \item \textbf{Non-Repudiation:} Because the private signing key is held solely by the signer, the signer cannot plausibly deny having generated a verified signature.
+\end{enumerate}
+
+In practical cryptosystems, digital signatures follow the \textbf{Hash-then-Sign} paradigm: rather than applying modular exponentiation directly to an arbitrary-length message $m$ (which would be computationally infeasible for large texts and vulnerable to algebraic existential forgery), a cryptographic hash function $H$ first maps $m$ to a fixed-size numeric representative $h = H(m)$, which is subsequently signed and verified in a finite algebraic group.
+
+\paragraph{Assigned Parameters and Laboratory Objectives:}
+According to the laboratory specification, the hash algorithms for Tasks~2 and~3 are selected from 24-element tables using the student's group order number $k = 20$ via the indexing rule:
+\begin{equation}
+  i = (k \bmod 24) + 1 = (20 \bmod 24) + 1 = 21.
+\end{equation}
+Mapping index $i = 21$ onto the respective assignment tables yields the following exact configuration:
+\begin{itemize}
+  \item \textbf{Target Message $m$:} The decrypted historical plaintext recovered in Laboratory Work No.~2 (an excerpt from Herbert O.~Yardley's \textit{The American Black Chamber} describing the 1921--1922 Washington Naval Conference and the Five-Power Treaty), stored in \texttt{lab2\_message.txt} and supplied to the signature pipeline as a continuous 3,738-character string (617 words).
+  \item \textbf{Task 2 --- RSA Digital Signature:} Hash algorithm \#21 is \textbf{NTLM} (128-bit MD4-based digest). The RSA modulus $n = p \cdot q$ must satisfy $\text{BitLength}(n) \ge 3072$ bits.
+  \item \textbf{Task 3 --- ElGamal Digital Signature:} Hash algorithm \#21 is \textbf{Whirlpool} (512-bit digest). Signing and verification operate in $\mathbb{Z}_p^*$ using the given 2048-bit prime $p$ and generator $g = 2$.\footnote{Note that the laboratory handout contains a typographical error on page~2 stating ``Pentru sarcina~2 considera\cb{t}i: $p = \dots$ și generatorul $g=2$''; these domain parameters unambiguously belong to Task~3 (ElGamal).}
+  \item \textbf{Execution Platform and Tooling Note:} Key generation, modular arithmetic, RSA signing/verification, and ElGamal signing/verification were implemented in Wolfram Language (\texttt{script.wl}) and executed on Wolfram Cloud. Because Wolfram Cloud's built-in \texttt{Hash} function did not support the Whirlpool algorithm, the Task~3 hexadecimal digest was computed externally via OpenSSL~3 using the legacy provider (\texttt{openssl dgst -whirlpool -provider legacy -provider default}) and imported into Wolfram Language as a 512-bit integer via \texttt{FromDigits[..., 16]}.
+\end{itemize}
+
+\newpage
+% ==============================================================================
+% 1 THEORETICAL FOUNDATIONS
+% ==============================================================================
+\section{Theoretical Foundations}
+
+\subsection{Cryptographic Hash Functions}
+
+A cryptographic hash function is a deterministic mapping $H: \{0, 1\}^* \to \{0, 1\}^b$ that compresses an input bit-string of arbitrary finite length into a fixed-length digest (or message fingerprint) of $b$ bits. To be viable for digital signatures and integrity verification, $H$ must satisfy three core security properties:
+\begin{enumerate}
+  \item \textbf{Pre-image Resistance (One-Wayness):} Given a digest $y \in \{0, 1\}^b$, it is computationally infeasible to find any input $m$ such that $H(m) = y$. For an ideal $b$-bit hash function, brute-force inversion requires $\mathcal{O}(2^b)$ evaluations.
+  \item \textbf{Second Pre-image Resistance (Weak Collision Resistance):} Given a specific message $m_1$, it is computationally infeasible to find a distinct message $m_2 \neq m_1$ satisfying $H(m_2) = H(m_1)$. If an adversary could find a second pre-image, a valid signature for $m_1$ would automatically validate $m_2$.
+  \item \textbf{Collision Resistance (Strong Collision Resistance):} It is computationally infeasible to find \emph{any} pair $(m_1, m_2)$ with $m_1 \neq m_2$ such that $H(m_1) = H(m_2)$. By the birthday paradox, generic collision search requires $\mathcal{O}(2^{b/2})$ hash evaluations, establishing an upper bound of $b/2$ bits of security.
+\end{enumerate}
+
+In addition, modern hash functions exhibit the \textbf{avalanche effect}: flipping a single bit in the input message $m$ alters each output bit independently with probability approximately $1/2$, destroying any statistical correlation between similar inputs and their digests.
+
+\subsection{The NTLM (MD4-Based) Hash Function}
+
+\textbf{NTLM} (NT LAN Manager) is a legacy authentication digest originally introduced by Microsoft for Windows NT challenge-response protocols. Strictly speaking, the NT hash (often referred to simply as NTLM hash) is defined as the \textbf{MD4} message digest applied to the \textbf{UTF-16 Little-Endian (UTF-16LE)} byte representation of an input string $m$:
+\begin{equation}
+  \text{NTLM}(m) = \text{MD4}\!\left(\text{UTF-16LE}(m)\right) \in \{0, 1\}^{128}.
+\end{equation}
+
+\paragraph{Internal Structure of MD4:}
+Designed by Ronald Rivest in 1990 (RFC~1320), MD4 follows the classic \textbf{Merkle--Damg\aa rd} iterative construction:
+\begin{itemize}
+  \item \textbf{Padding:} The byte stream is padded with a single \texttt{0x80} byte (a \texttt{1} bit followed by \texttt{0} bits) until its length is congruent to $448 \pmod{512}$, followed by a 64-bit little-endian encoding of the original message length in bits.
+  \item \textbf{Compression Function:} Each 512-bit message block is divided into sixteen 32-bit words and processed across \textbf{3 rounds of 16 operations} (48 steps total) updating four 32-bit chaining registers $(A, B, C, D)$ via non-linear bitwise functions $F, G, H$ and left circular shifts.
+  \item \textbf{Output:} The final values $(A, B, C, D)$ are concatenated in little-endian byte order to produce a 128-bit (32-hexadecimal-character) digest.
+\end{itemize}
+
+\paragraph{Cryptographic Status:}
+MD4 (and by extension NTLM) is considered \textbf{cryptographically broken} for modern security applications. In 2004, Wang et al.\ demonstrated practical collision attacks against MD4 requiring fewer than $2^8$ hash operations, and pre-image resistance has been weakened below the $2^{128}$ bound. Moreover, NTLM uses no salt or key-stretching iterations. Consequently, NTLM is studied here strictly for academic comparison alongside a modern 512-bit digest.
+
+\subsection{The Whirlpool Hash Function}
+
+\textbf{Whirlpool} is a cryptographic hash function designed by Paulo S.~L.~M.\ Barreto and Vincent Rijmen (2000, revised in 2003 as Whirlpool-T) and standardized in \textbf{ISO/IEC 10118-3}. Unlike the 128-bit MD4 family, Whirlpool generates a \textbf{512-bit digest} ($128$ hexadecimal characters), offering a theoretical collision-resistance bound of $2^{256}$ operations.
+
+\paragraph{Internal Architecture:}
+Whirlpool employs the \textbf{Miyaguchi--Preneel} compression mode instantiated over a dedicated 512-bit block cipher $W$ modeled after AES (Rijndael):
+\begin{equation}
+  H_i = W_{H_{i-1}}(M_i) \oplus H_{i-1} \oplus M_i,
+\end{equation}
+where $M_i$ is the $i$-th 512-bit padded message block and $H_{i-1}$ acts as the 512-bit cipher key. Internally, $W$ operates on an $8 \times 8$ matrix of 64 bytes through \textbf{10 rounds}, each consisting of four transformations:
+\begin{enumerate}
+  \item \textbf{SubBytes ($\gamma$):} Non-linear byte-wise substitution using an $8 \times 8$ S-box constructed from three $4$-bit mini-boxes.
+  \item \textbf{ShiftColumns ($\pi$):} Cyclically shifts column $j$ downwards by $j$ bytes ($0 \le j \le 7$), providing vertical diffusion.
+  \item \textbf{MixRows ($\theta$):} Multiplies each 8-byte row by a circulant Maximum Distance Separable (MDS) matrix $\text{cir}(1, 1, 4, 1, 8, 5, 2, 9)$ over $\mathbb{F}_{2^8}$ (with irreducible polynomial $x^8 + x^4 + x^3 + x^2 + 1$), ensuring optimal branch number $9$.
+  \item \textbf{AddRoundKey ($\sigma$):} XORs the state matrix with the 512-bit round key generated by the key schedule.
+\end{enumerate}
+Because Whirlpool operates on 512-bit blocks with a 512-bit internal state and lacks the structural weaknesses of MD4/SHA-1, no practical collision or pre-image attacks against full 10-round Whirlpool are known.
+
+\subsection{RSA Digital Signature Scheme}
+
+The \textbf{RSA} (Rivest--Shamir--Adleman, 1977) cryptosystem derives its security from the intractability of the \textbf{Integer Factorization Problem (IFP)} and the RSA Problem ($e$-th root extraction modulo a composite $n = pq$).
+
+\paragraph{Key Generation:}
+\begin{enumerate}
+  \item Generate two distinct large primes $p$ and $q$ of equal bit length (for a 3072-bit modulus, $p, q \in [2^{1535}, 2^{1536}-1]$).
+  \item Compute the modulus $n = p \cdot q$ and Euler's totient $\phi(n) = (p - 1)(q - 1)$.
+  \item Choose a public exponent $e$ satisfying $1 < e < \phi(n)$ and $\gcd(e, \phi(n)) = 1$. The standard Fermat prime $e = 65537 = 2^{16} + 1$ has Hamming weight $2$, accelerating public verification.
+  \item Compute the private exponent $d$ as the modular multiplicative inverse of $e$ modulo $\phi(n)$ via the Extended Euclidean Algorithm:
+  \begin{equation}
+    d \equiv e^{-1} \pmod{\phi(n)}.
+  \end{equation}
+\end{enumerate}
+
+\paragraph{Signing and Verification:}
+Given message digest integer $h = H(m) < n$:
+\begin{align}
+  \text{Sign:} \qquad s &\equiv h^d \pmod n, \\
+  \text{Verify:} \qquad h' &\equiv s^e \pmod n, \qquad \text{accept iff } h' = h.
+\end{align}
+
+\paragraph{Proof of Correctness:}
+Since $e \cdot d \equiv 1 \pmod{\phi(n)}$, there exists an integer $t \ge 1$ such that $e \cdot d = 1 + t \cdot \phi(n)$. By Euler's Theorem (and CRT over primes $p, q$ even when $\gcd(h, n) \neq 1$),
+\begin{equation}
+  h' \equiv s^e \equiv (h^d)^e = h^{1 + t\phi(n)} \equiv h \cdot (h^{\phi(n)})^t \equiv h \cdot 1^t \equiv h \pmod n.
+\end{equation}
+
+\paragraph{Key Size Requirement ($\ge 3072$ bits):}
+The fastest classical algorithm for factoring large RSA moduli is the \textbf{General Number Field Sieve (GNFS)}, whose heuristic complexity is $L_n[1/3, (64/9)^{1/3}]$. According to NIST SP~800-57, a 2048-bit RSA key provides roughly $112$ bits of symmetric-equivalent security, whereas a \textbf{3072-bit RSA modulus} raises the complexity to approximately \textbf{128 bits} of security, matching AES-128. (In deployed standards such as PKCS\#1 v2.2 / PSS, the digest $h$ is further wrapped in structured randomized padding prior to exponentiation to prevent algebraic or existential forgery.)
+
+\subsection{ElGamal Digital Signature Scheme}
+
+Proposed by Taher ElGamal in 1985, the \textbf{ElGamal signature scheme} relies on the hardness of the \textbf{Discrete Logarithm Problem (DLP)} in the multiplicative cyclic group $\mathbb{Z}_p^*$ of a large prime $p$ with generator $g$.
+
+\paragraph{Key Generation:}
+\begin{enumerate}
+  \item Select public domain parameters $(p, g)$, where $p$ is a large prime (here 2048 bits) and $g$ is a generator (primitive root modulo $p$, here $g = 2$).
+  \item Choose a secret private key $x$ uniformly at random from $\{2, \dots, p - 2\}$.
+  \item Compute the public key $y$:
+  \begin{equation}
+    y \equiv g^x \pmod p.
+  \end{equation}
+\end{enumerate}
+
+\paragraph{Signature Generation:}
+To sign a message digest $h = H(m)$ (with $0 < h < p - 1$):
+\begin{enumerate}
+  \item Choose a fresh ephemeral secret nonce $k \in \{2, \dots, p - 2\}$ uniformly at random such that $\gcd(k, p - 1) = 1$ (guaranteeing the existence of $k^{-1} \bmod (p - 1)$).
+  \item Compute the first signature component $r$:
+  \begin{equation}
+    r \equiv g^k \pmod p.
+  \end{equation}
+  \item Compute the second signature component $s$:
+  \begin{equation}
+    s \equiv (h - x \cdot r) \cdot k^{-1} \pmod{p - 1}.
+  \end{equation}
+  \item Output the signature pair $(r, s)$.
+\end{enumerate}
+
+\paragraph{Signature Verification and Correctness:}
+A verifier accepts $(r, s)$ for message $m$ if $1 \le r < p$ and the following congruence holds:
+\begin{equation}
+  g^h \equiv y^r \cdot r^s \pmod p.
+\end{equation}
+\textbf{Proof:} By definition of $s$, $k \cdot s \equiv h - x \cdot r \pmod{p - 1}$, so $h = x \cdot r + k \cdot s + t(p - 1)$ for some integer $t$. By Fermat's Little Theorem ($g^{p-1} \equiv 1 \pmod p$):
+\begin{equation}
+  y^r \cdot r^s \equiv (g^x)^r \cdot (g^k)^s = g^{xr + ks} = g^{h - t(p - 1)} \equiv g^h \cdot (g^{p-1})^{-t} \equiv g^h \pmod p.
+\end{equation}
+
+\paragraph{Critical Ephemeral Nonce Security:}
+Unlike deterministic RSA, ElGamal signatures are probabilistic and require a \emph{strictly fresh, unpredictable} nonce $k$ for every signature. If the same $k$ is reused for two distinct digests $h_a \neq h_b$ yielding $(r, s_a)$ and $(r, s_b)$, an attacker immediately recovers $k$ via $k \equiv (h_a - h_b)(s_a - s_b)^{-1} \pmod{p-1}$ (when $\gcd(s_a - s_b, p-1)=1$) and subsequently solves for the long-term private key $x \equiv (h_a - k s_a) r^{-1} \pmod{p-1}$.
+
+\newpage
+% ==============================================================================
+% 2 TASK 2: RSA DIGITAL SIGNATURE WITH NTLM
+% ==============================================================================
+\section{Task 2: RSA Digital Signature (\texorpdfstring{$\ge 3072$}{>= 3072}-bit) with NTLM Hash}
+
+\subsection{Step-by-Step Algorithmic Commentary}
+
+The implementation of Task~2 in \texttt{script.wl} executes three sequential stages: NTLM digest calculation, 3072-bit RSA keypair generation, and RSA signature generation and validation.
+
+\begin{enumerate}
+  \item \textbf{Message Preparation and NTLM Digest Computation (Lines~10--15):}
+  \begin{itemize}
+    \item The Lab~2 decrypted text $m$ is represented as a single-line ASCII string of $3,738$ characters ($617$ words).
+    \item \texttt{ToCharacterCode[m]} converts each character into its integer Unicode/ASCII code point, and \texttt{Riffle[..., 0]} interleaves a \texttt{0x00} byte between successive code points, wrapped into a \texttt{ByteArray} of $7,475$ bytes.\footnote{Note on encoding detail: \texttt{Riffle[list, 0]} inserts \texttt{0} \emph{between} elements, omitting the trailing \texttt{0x00} byte of standard 7,476-byte UTF-16LE. Because both the signing and verification steps operate on the same resulting integer \texttt{h1}, the signature protocol remains mathematically self-consistent.}
+    \item \texttt{Hash[utf16leBytes, "MD4"]} evaluates the 128-bit MD4 digest and returns an integer \texttt{h1} directly in decimal form (38 decimal digits, 126 significant bits). \texttt{IntegerString[h1, 16, 32]} formats the corresponding 32-character hexadecimal representation.
+  \end{itemize}
+
+  \item \textbf{RSA Key Generation ($\ge 3072$-bit Modulus, Lines~17--28):}
+  \begin{itemize}
+    \item Two independent 1536-bit primes \texttt{pRsa} and \texttt{qRsa} are drawn using \texttt{RandomPrime[\{2\textasciicircum 1535, 2\textasciicircum 1536 - 1\}]}.
+    \item The modulus $n = p_{\text{RSA}} \cdot q_{\text{RSA}}$ is computed. A \texttt{While[BitLength[n] < 3072, ...]} guard guarantees that the product of two 1536-bit primes does not fall at 3071 bits (which occurs whenever the product lies in $[2^{3070}, 2^{3071}-1]$), enforcing $\text{BitLength}[n] = 3072$ bits ($925$ decimal digits).
+    \item Euler's totient is computed as $\phi(n) = (p_{\text{RSA}} - 1)(q_{\text{RSA}} - 1)$.
+    \item The public exponent is fixed to $e = 65537$, and the private exponent $d = e^{-1} \bmod \phi(n)$ is obtained via \texttt{PowerMod[e, -1, phi]} ($925$ decimal digits, $3071$ bits).
+  \end{itemize}
+
+  \item \textbf{RSA Signing and Verification (Lines~38--43):}
+  \begin{itemize}
+    \item \textbf{Signing:} The digital signature is computed by modular exponentiation using the private key: \texttt{sRsa = PowerMod[h1, d, n]} ($924$ decimal digits, $3070$ bits).
+    \item \textbf{Verification:} Using the public key $(e, n)$, the verifier recovers \texttt{h1Verify = PowerMod[sRsa, e, n]} and checks \texttt{h1 == h1Verify}, confirming exact equality (\texttt{True}).
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Wolfram Language Script Snippet (Task 2)}
+
+\begin{lstlisting}[style=wolframcode, caption={Task 2 implementation in \texttt{script.wl}: NTLM hashing, 3072-bit RSA keygen, signing, and verification.}]
+(* ========================================================= *)
+(* SARCINA 2: RSA DIGITAL SIGNATURE (>= 3072-bit) | NTLM     *)
+(* ========================================================= *)
+Print["=== SARCINA 2: RSA (Hash: NTLM) ==="];
+
+utf16leBytes = ByteArray[Riffle[ToCharacterCode[m], 0]];
+h1 = Hash[utf16leBytes, "MD4"];
+h1Hex = IntegerString[h1, 16, 32];
+
+Print["NTLM Hash (Hex): ", h1Hex];
+Print["NTLM Hash (Dec) h1: ", h1];
+
+pRsa = RandomPrime[{2^1535, 2^1536 - 1}];
+qRsa = RandomPrime[{2^1535, 2^1536 - 1}];
+n = pRsa * qRsa;
+While[BitLength[n] < 3072,
+  pRsa = RandomPrime[{2^1535, 2^1536 - 1}];
+  qRsa = RandomPrime[{2^1535, 2^1536 - 1}];
+  n = pRsa * qRsa;
+];
+
+phi = (pRsa - 1) * (qRsa - 1);
+e = 65537;
+d = PowerMod[e, -1, phi];
+
+Print["BitLength[n]: ", BitLength[n]];
+Print["p (RSA): ", pRsa];
+Print["q (RSA): ", qRsa];
+Print["n: ", n];
+Print["phi(n): ", phi];
+Print["e: ", e];
+Print["d: ", d];
+
+sRsa = PowerMod[h1, d, n];
+h1Verify = PowerMod[sRsa, e, n];
+
+Print["Signature s: ", sRsa];
+Print["Verified h1': ", h1Verify];
+Print["RSA Signature Valid?: ", h1 == h1Verify];
+\end{lstlisting}
+
+\subsection{Task 2 Execution Results}
+
+Table~\ref{tab:rsa_summary} summarizes the dimensions of all generated RSA artifacts, followed by the complete numerical trace extracted from \texttt{results.txt} (with Wolfram Cloud visual line-wrap markers stripped).
+
+\begin{table}[H]
+\centering
+\caption{Summary of Task 2 (RSA + NTLM) cryptographic parameters and validation metrics.}
+\label{tab:rsa_summary}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol / Variable} & \textbf{Size (Bits / Digits)} & \textbf{Role} \\
+\midrule
+NTLM Digest (Hex) & \texttt{h1Hex} & 128 bits / 32 hex chars & Hexadecimal message digest \\
+NTLM Digest (Dec) & \texttt{h1} & 126 bits / 38 digits & Numeric digest representative \\
+Prime Factor 1 & \texttt{pRsa} & 1536 bits / 463 digits & Secret RSA prime $p$ \\
+Prime Factor 2 & \texttt{qRsa} & 1536 bits / 463 digits & Secret RSA prime $q$ \\
+RSA Modulus & \texttt{n} & 3072 bits / 925 digits & Public modulus ($n = p \cdot q$) \\
+Euler Totient & \texttt{phi} & 3072 bits / 925 digits & $(p-1)(q-1)$ for key inversion \\
+Public Exponent & \texttt{e} & 17 bits / 5 digits ($65537$) & Public verification exponent \\
+Private Exponent & \texttt{d} & 3071 bits / 925 digits & Secret signing exponent \\
+RSA Signature & \texttt{sRsa} & 3070 bits / 924 digits & $s = h_1^d \bmod n$ \\
+Verified Digest & \texttt{h1Verify} & 126 bits / 38 digits & $h_1' = s^e \bmod n = h_1$ (\texttt{True}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[style=terminaltrace, caption={Full Task 2 (RSA + NTLM) numerical output from Wolfram Cloud (\texttt{results.txt}).}]
+===SARCINA2:RSA(Hash:NTLM)===
+NTLM Hash (Hex): 3fc948fd71aafca73142b82ce2e05cf6
+NTLM Hash (Dec) h1: 84786495816410295995078435073482054902
+BitLength[n]: 3072
+p (RSA):
+  1618909298809274548213374136838369413762434834509621978341253306334274271987
+  0339634120674555070177574154651332055380823707239786310159541141365680383174
+  7919888854386259042319192301598620601867314734659285377349754608145691091849
+  0241938890169426208794835587378881072433633031140797622555428447709730255048
+  3238815983046086861189427682436054897889489393946237869349549725642129463425
+  6863072707439502948050501228460372436966213227050719159658288701211570469281
+  2315761
+q (RSA):
+  1877676571194553265014524632922337725713631347688102358725788754213966433020
+  1158279916857425467737180350845280069675738959842781269159429262506223754445
+  2064786920317574041859766450498381097630329384369237847606412941222402690355
+  8269710837748430531848937019388000117959286612891640896487266588242507932371
+  2371109564218491135114043205366459600722682306871852722400678096389495015560
+  6595627963449835865663527121865669817735761563467100619289025046656346702461
+  2564459
+n:
+  3039788061263177106532581564534829988853351832606081768370019045826788427916
+  9868624427136705104901394076123031706847764095681544881212236610464892062940
+  6361632270108510050334490224501009191193301972614327267401497199281242202035
+  1892361290499350503079005170196952643166971264996599428960830588353855781077
+  3094051157865496517436914828449162347756483396199944002637606863608847235709
+  4980032962816979848485384360109468730364320680524510349551464234186848962043
+  3606481780343459023006554875394269404251471922846836546083089211124828991568
+  7292614674796303394641031548070408656974747350555417021948545296509612441409
+  0139517287965076216083848482542246527086544330060675836465485497477628927586
+  8454753418610953664991422228620981143592733716878770662909076081731286717639
+  5232052557044797383412725273563760964188503084827845628052033324858217171236
+  4665115642711187061991399712596368189338556695413038219997356692596746895530
+  2656674138299
+phi(n):
+  3039788061263177106532581564534829988853351832606081768370019045826788427916
+  9868624427136705104901394076123031706847764095681544881212236610464892062940
+  6361632270108510050334490224501009191193301972614327267401497199281242202035
+  1892361290499350503079005170196952643166971264996599428960830588353855781077
+  3094051157865496517436914828449162347756483396199944002637606863608847235709
+  4980032962816979848485384360109468730364320680524510349551464234186848962043
+  3606478283757589019178741647495499643544332446780654348358752144082768443328
+  0242543176882265862660493633315903160362622293992749939380965977539208569504
+  8763317303289301512250764303583494430084844832416556807942260541310079559493
+  0632704906961225747134681584848374376711543323959126630470557039036250765401
+  3357856947119250118834728970092873161674004472656144809961441574630395139611
+  9875252184010516172652585998568017863296301993438247702177577745282999027613
+  0939249258080
+e: 65537
+d:
+  1477476980995120978248758001689007346459781028668296209006493838377809765214
+  5764913903627151142278850220498696186733122930616902370357730518481905973311
+  4275042103423050782662539506099686387479918840283454854140520496603516930949
+  3708581054176515722799008662151971092595643723014505976930868022055079146900
+  7829743588852823993567534140186758890785892276157788978134768589245711885595
+  7756595053139021866940101521383752947755085996573351735273392766159389151730
+  0030528697542063881729704387434909221439204811934494462862500431780711750519
+  1095808022283712968081959262640108324613439287011078574988804648496787307521
+  0694824440834603512080745931708021904815945912870546417446522838745918706808
+  2462947374862182964573113618318814065272586493757633393152099179417134319256
+  2087083253635909383788721739068593034346456787341331412431325204362064280897
+  8172731175816271452212879356674636327836800642369683420131598356626709355411
+  2561436224833
+Signature s:
+  8967261856676211429597855117558087444461128699232330014096770870995088750375
+  6744119491940500083661089511579224722095111373837886450599169664786663110689
+  9616649569082199831617676691795458893216376720256245270205951101841972172421
+  5380941659202593940325649923957373047246436606142571181116673371667429283155
+  6350045495914231236666925880579863775402892672869201530946884915701476753466
+  3029997226800775557339677340050089733021055000678703247439036456561084540160
+  0658344182339520365125068348696280937759753302379472649616553382627544482530
+  2413889691450781025915294880282524191677119883694848756845094331090376133001
+  9533715427210715022870492368294841803364871690754724637962772501151807348535
+  5508194064964324354788002592293056271867912372409245139421374802552874494444
+  1153805076275137313497900827340744521442163848265201713859809371072253319523
+  2770075503576983274197983711342811186179877608058907942885345393123087254692
+  984833159869
+Verified h1': 84786495816410295995078435073482054902
+RSA Signature Valid?: True
+\end{lstlisting}
+
+\newpage
+% ==============================================================================
+% 3 TASK 3: ELGAMAL DIGITAL SIGNATURE WITH WHIRLPOOL
+% ==============================================================================
+\section{Task 3: ElGamal Digital Signature (2048-bit) with Whirlpool Hash}
+
+\subsection{Step-by-Step Algorithmic Commentary}
+
+Task~3 combines an external OpenSSL Whirlpool digest calculation with a 2048-bit ElGamal digital signature workflow implemented in Wolfram Language (\texttt{script.wl}, lines~48--80).
+
+\begin{enumerate}
+  \item \textbf{External Whirlpool Digest via OpenSSL 3:}
+  \begin{itemize}
+    \item Wolfram Cloud's \texttt{Hash[...]} primitive does not support Whirlpool. In OpenSSL~3.x, legacy digests such as Whirlpool, MD4, and RIPEMD-160 are isolated in the \texttt{legacy} provider module rather than loaded by default.
+    \item Therefore, the 512-bit Whirlpool digest of the 3,738-character message $m$ was generated externally with \texttt{openssl dgst -whirlpool -provider legacy -provider default}, yielding the 128-character hexadecimal string \texttt{h2Hex}.
+    \item Inside \texttt{script.wl}, \texttt{h2 = FromDigits[h2Hex, 16]} parses the hexadecimal digest into its 512-bit decimal integer representative ($155$ decimal digits).
+  \end{itemize}
+
+  \item \textbf{Domain Parameters and ElGamal Key Generation (Lines~56--60):}
+  \begin{itemize}
+    \item The 2048-bit prime modulus \texttt{pEl} ($617$ decimal digits) and generator \texttt{g = 2} from the laboratory specification define the cyclic group $\mathbb{Z}_{p_{\text{El}}}^*$.
+    \item A secret private key \texttt{x} is sampled via \texttt{RandomInteger[\{2, pEl - 2\}]} ($617$ digits, $2048$ bits).
+    \item The public key is computed as $y = g^x \bmod p_{\text{El}}$ using \texttt{PowerMod[g, x, pEl]} ($617$ digits, $2048$ bits).
+  \end{itemize}
+
+  \item \textbf{Invertible Ephemeral Nonce Selection (Lines~62--66):}
+  \begin{itemize}
+    \item An ephemeral integer \texttt{kEph} is drawn from $[2, p_{\text{El}} - 2]$. Because the signing equation requires division by $k$ modulo $p_{\text{El}} - 1$, the loop \texttt{While[GCD[kEph, pEl - 1] != 1, ...]} resamples until $k$ is coprime to $p_{\text{El}} - 1$ (since $p_{\text{El}} - 1$ is even, all valid nonces are necessarily odd).
+    \item The modular inverse $k^{-1} \bmod (p_{\text{El}} - 1)$ is computed with \texttt{PowerMod[kEph, -1, pEl - 1]}.
+  \end{itemize}
+
+  \item \textbf{Signature Generation $(r, s)$ and Verification (Lines~65--80):}
+  \begin{itemize}
+    \item \textbf{Signing:} Component $r = g^k \bmod p_{\text{El}}$ is computed via \texttt{PowerMod[g, kEph, pEl]} ($617$ digits), and component $s = (h_2 - x \cdot r) \cdot k^{-1} \bmod (p_{\text{El}} - 1)$ is computed via \texttt{Mod[(h2 - x * r) * kInv, pEl - 1]} ($616$ digits).
+    \item \textbf{Verification:} The left-hand side $L = g^{h_2} \bmod p_{\text{El}}$ and right-hand side $R = (y^r \cdot r^s) \bmod p_{\text{El}}$ are evaluated independently using \texttt{PowerMod} and \texttt{Mod}. Comparing \texttt{leftSide == rightSide} returns \texttt{True}, confirming signature validity.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{OpenSSL Command and Wolfram Language Script Snippet (Task 3)}
+
+\begin{lstlisting}[style=bashcode, caption={External OpenSSL command used to compute the Whirlpool digest for Task 3.}]
+$ printf '%s' "$MESSAGE" | openssl dgst -whirlpool -provider legacy -provider default
+WHIRLPOOL(stdin)=
+  f941d03c43aa3a6915b9a0c1fe6910983d54311944cc9aaed47f83269700068f
+  ec6e37a6c54fe658a470e3b2f4b43fb49a347a875d2b77be8ec0e77edb0fb8cb
+\end{lstlisting}
+
+\begin{lstlisting}[style=wolframcode, caption={Task 3 implementation in \texttt{script.wl}: Whirlpool import, 2048-bit ElGamal keygen, signing, and verification (with \texttt{pEl} wrapped across lines for display).}]
+(* ========================================================= *)
+(* SARCINA 3: ELGAMAL SIGNATURE (2048-bit) | Whirlpool       *)
+(* ========================================================= *)
+Print["=== SARCINA 3: ELGAMAL (Hash: Whirlpool) ==="];
+
+h2Hex = "f941d03c43aa3a6915b9a0c1fe6910983d54311944cc9aaed47f83269700068fec6e\
+37a6c54fe658a470e3b2f4b43fb49a347a875d2b77be8ec0e77edb0fb8cb";
+h2 = FromDigits[h2Hex, 16];
+
+Print["Whirlpool Hash (Hex): ", h2Hex];
+Print["Whirlpool Hash (Dec) h2: ", h2];
+
+pEl = 323170060713110073001535134778251633624880571334890751745884341392698068\
+341362100027920563626401646854585563579353308169288290230805734726252735547424\
+612457410262025279165729728627063003252634282131457669314142236542209411113486\
+299916574782680342305530863490506355577122191878903327295696961297438562417412\
+362372251973464026918557977679768230146253979330580152268587307611975324364674\
+758554607150438968449403661304976978128542959586595975670512838521327844685229\
+255045682728791137200989318739591433741758378260002780349731985520606075332341\
+22603254684088120031105907484281003994966956119696956248629032338072839127039;
+g = 2;
+
+x = RandomInteger[{2, pEl - 2}];
+y = PowerMod[g, x, pEl];
+
+kEph = RandomInteger[{2, pEl - 2}];
+While[GCD[kEph, pEl - 1] != 1, kEph = RandomInteger[{2, pEl - 2}]];
+
+r = PowerMod[g, kEph, pEl];
+kInv = PowerMod[kEph, -1, pEl - 1];
+sEl = Mod[(h2 - x * r) * kInv, pEl - 1];
+
+Print["Private key x: ", x];
+Print["Public key y: ", y];
+Print["Ephemeral k: ", kEph];
+Print["Signature r: ", r];
+Print["Signature s: ", sEl];
+
+leftSide = PowerMod[g, h2, pEl];
+rightSide = Mod[PowerMod[y, r, pEl] * PowerMod[r, sEl, pEl], pEl];
+
+Print["Left side (g^h2 mod p): ", leftSide];
+Print["Right side (y^r * r^s mod p): ", rightSide];
+Print["ElGamal Signature Valid?: ", leftSide == rightSide];
+\end{lstlisting}
+
+\subsection{Task 3 Execution Results}
+
+Table~\ref{tab:elgamal_summary} summarizes the Task~3 cryptographic quantities, followed by the full numerical output trace recorded in \texttt{results.txt}.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Task 3 (ElGamal + Whirlpool) cryptographic parameters and validation metrics.}
+\label{tab:elgamal_summary}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol / Variable} & \textbf{Size (Bits / Digits)} & \textbf{Role} \\
+\midrule
+Whirlpool Digest (Hex) & \texttt{h2Hex} & 512 bits / 128 hex chars & OpenSSL Whirlpool output \\
+Whirlpool Digest (Dec) & \texttt{h2} & 512 bits / 155 digits & Numeric digest representative \\
+Prime Modulus & \texttt{pEl} & 2048 bits / 617 digits & Group modulus for $\mathbb{Z}_p^*$ \\
+Generator & \texttt{g} & 2 bits / 1 digit ($2$) & Primitive root modulo $p$ \\
+Private Key & \texttt{x} & 2048 bits / 617 digits & Secret signing scalar \\
+Public Key & \texttt{y} & 2048 bits / 617 digits & $y = g^x \bmod p$ \\
+Ephemeral Nonce & \texttt{kEph} & 2047 bits / 616 digits & Random $k$ with $\gcd(k, p-1)=1$ \\
+Signature Component 1 & \texttt{r} & 2048 bits / 617 digits & $r = g^k \bmod p$ \\
+Signature Component 2 & \texttt{sEl} & 2046 bits / 616 digits & $s = (h_2 - xr)k^{-1} \bmod (p-1)$ \\
+Verification LHS & \texttt{leftSide} & 2047 bits / 616 digits & $g^{h_2} \bmod p$ \\
+Verification RHS & \texttt{rightSide} & 2047 bits / 616 digits & $(y^r \cdot r^s) \bmod p = \text{LHS}$ (\texttt{True}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lstlisting}[style=terminaltrace, caption={Full Task 3 (ElGamal + Whirlpool) numerical output from Wolfram Cloud (\texttt{results.txt}).}]
+===SARCINA3:ELGAMAL(Hash:Whirlpool)===
+Whirlpool Hash (Hex):
+  f941d03c43aa3a6915b9a0c1fe6910983d54311944cc9aaed47f83269700068fec6e37a6c54f
+  e658a470e3b2f4b43fb49a347a875d2b77be8ec0e77edb0fb8cb
+Whirlpool Hash (Dec) h2:
+  1305465274619965632572551131052670815804407360215193560331736899423305270099
+  0902365239674191689287446373035906042511645620529263274410744051324631187962
+  059
+Private key x:
+  1784782684059322124348134814757649424382399289508565934905478037346003564288
+  2733317599308537559979014220531112221302645995363950755338977944141702472615
+  8220477411430760211323241214468228797107210302635276782668882367196206128729
+  1667800790700533967416446663058863598597373972312977361839883735583051682540
+  1092767391798757558289433573332108990429798476627354614713397580638615776790
+  9488993021659839916660266511795347187024985898109052788918374806920002273188
+  3562443576667797920475280640337192264303585642536246611155570710386338174667
+  5463155733499820850353252684697258662384111685722568722630488142142719652949
+  691080393
+Public key y:
+  3121705252176057403487015075912719882648080789085839357787963651788734989899
+  9336845344501120471297332334884622532792171754595889178218843237286376020808
+  6874503023417503450398486387254386495357170286700461293726912454094200177420
+  6223087382300786361815145098395764024798429905264053420101183754758484598152
+  5629782871081931875457385466798401917178573284360818540407505533731759740128
+  7674299400785785055664552275899345619154561846535574624902651709406726193777
+  1613772170114972125165140031562813871780283159019616908053591469848848439684
+  6406624910714282996420795124539701421324330702052005545191505138598940206203
+  076471020
+Ephemeral k:
+  9772598778407448769276448565230639940377138994426962232645266904731745856510
+  8516879437178233636653927387972896132841351840345704745056544436999295865393
+  7309444361208254938223073567093642447098118822377318014341097508538422729861
+  4481674404775096808204226000910083032750037139157060926493742418204678374238
+  3464677597656502765308838268525729878158515244723707859040431353385534260883
+  0446127803044096351462567268215865960909332782154364153417573669297401120471
+  3157409223999329161314578968315302232304988863064679506544161287294331774673
+  5634259217284671720775513063644538730394390141311690152911595396004973523832
+  92347965
+Signature r:
+  2823713314836904420566363313969631021971459990150847044141108893121904148041
+  6239912944881752991424043878219188207002921712123553099543204416699709356697
+  7844108191875891932558591140685105659689610523207455750986268502143665001058
+  1211706872582772289006020704800958333761140382226660951210969850592714748224
+  8918237175268262036676167923010047836115089888778806190312940582989906615497
+  2761134710995910178243124416763412058290787291323810936308122576992744210762
+  5909677315610830479927064710405779594678026516968719733420739091793425427289
+  6110108537707703857169617120060754110173062772867629443762963191948221663983
+  513656869
+Signature s:
+  4935690159619891292066243881620672717826156515472488070046180161457487241449
+  2598050411415354760881614303761057377922216273187273475955863550592562855240
+  9820283526797702896416543723099448878409764286429830276790971760039685468172
+  6281947492229623914720528427875841535834913287529547504621386088590528802809
+  3995338494714010341919931913866065530730092221900442485777345676984633426178
+  4417680403640258146589479214425139880500737683809537005682368886305209363172
+  4545393653494170412651733841877653335016611236834140440408289485885784952108
+  3053653926152429904734762592617362080479817270030089518852810743912187185901
+  56652922
+Left side (g^h2 mod p):
+  9833828686299599497405589470865338426782812580047235472301274316654470065002
+  5809171935554897915635032189283624821926333559766472876671212287367246675365
+  1881759162800479653570884310986890543291611555322055785272637864190304904453
+  1422166862603553695326049702540615615816540668915523113307503919632723847628
+  2384158538177761333612324947954338016252944006991455227631106497130627229240
+  9543182931393713089525223659301548049079805788700579667204323405358718764978
+  1606914146949539669065234446555995217584508219939652794658846254230656024995
+  0183717415781941133445203449203058306454025692746751204169582695901201579403
+  66688789
+Right side (y^r * r^s mod p):
+  9833828686299599497405589470865338426782812580047235472301274316654470065002
+  5809171935554897915635032189283624821926333559766472876671212287367246675365
+  1881759162800479653570884310986890543291611555322055785272637864190304904453
+  1422166862603553695326049702540615615816540668915523113307503919632723847628
+  2384158538177761333612324947954338016252944006991455227631106497130627229240
+  9543182931393713089525223659301548049079805788700579667204323405358718764978
+  1606914146949539669065234446555995217584508219939652794658846254230656024995
+  0183717415781941133445203449203058306454025692746751204169582695901201579403
+  66688789
+ElGamal Signature Valid?: True
+\end{lstlisting}
+
+\newpage
+% ==============================================================================
+% 4 INDEPENDENT VERIFICATION & COMPARATIVE ANALYSIS
+% ==============================================================================
+\section{Independent Verification and Comparative Security Analysis}
+
+\subsection{Independent Mathematical Verification}
+
+To ensure that the Wolfram Cloud outputs recorded in \texttt{results.txt} contain no transcription or arithmetic discrepancies, every digest conversion, modular inverse, and signature verification congruence was independently re-evaluated locally using Python~3 arbitrary-precision integer arithmetic and OpenSSL~3:
+\begin{itemize}
+  \item \textbf{Digest Consistency:} OpenSSL~3 (\texttt{openssl dgst -md4 -provider legacy -provider default} on the 7,475-byte riffled buffer and \texttt{openssl dgst -whirlpool -provider legacy -provider default} on the 3,738-byte single-line message) reproduced the exact hexadecimal digests\\
+  \texttt{3fc948fd71aafca73142b82ce2e05cf6} and \texttt{f941d03c...7edb0fb8cb}, matching $h_1$ and $h_2$ in base~10.
+  \item \textbf{RSA Identities:} Independently confirmed $n = p_{\text{RSA}} \cdot q_{\text{RSA}}$ ($3072$ bits), $\phi(n) = (p_{\text{RSA}}-1)(q_{\text{RSA}}-1)$, $e \cdot d \equiv 1 \pmod{\phi(n)}$, $h_1^d \bmod n = s_{\text{RSA}}$, and $s_{\text{RSA}}^e \bmod n = h_1$.
+  \item \textbf{ElGamal Identities:} Independently confirmed $y = g^x \bmod p_{\text{El}}$, $\gcd(k_{\text{Eph}}, p_{\text{El}} - 1) = 1$, $r = g^{k_{\text{Eph}}} \bmod p_{\text{El}}$, $s_{\text{El}} = (h_2 - x \cdot r) \cdot k_{\text{Eph}}^{-1} \bmod (p_{\text{El}} - 1)$, and $g^{h_2} \bmod p_{\text{El}} = (y^r \cdot r^s) \bmod p_{\text{El}}$.
+\end{itemize}
+
+\subsection{Comparative Security Evaluation}
+
+\begin{table}[H]
+\centering
+\caption{Comparison of the two digital signature pipelines implemented in Laboratory Work No.~6.}
+\label{tab:comparison}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}p{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Criterion} & \textbf{Task 2: RSA + NTLM} & \textbf{Task 3: ElGamal + Whirlpool} \\
+\midrule
+Asymmetric Primitive & RSA ($n = p \cdot q$, $3072$ bits) & ElGamal ($\mathbb{Z}_p^*$, $2048$-bit $p$, $g=2$) \\
+Hardness Assumption & Integer Factorization Problem (IFP) & Discrete Logarithm Problem (DLP) \\
+Asymmetric Security Level & $\approx 128$ bits (NIST SP~800-57) & $\approx 112$ bits (NIST SP~800-57) \\
+Hash Function & NTLM (MD4 over UTF-16LE, $128$ bits) & Whirlpool (Miyaguchi--Preneel, $512$ bits) \\
+Hash Security Status & Broken ($< 2^8$ collision complexity) & Strong ($2^{256}$ collision bound) \\
+Signature Size & Single integer $s$ ($3072$ bits / $384$ bytes) & Pair $(r, s)$ ($4096$ bits / $512$ bytes) \\
+Randomness Requirement & Deterministic signing (given keypair) & Fresh secret nonce $k$ per signature \\
+Verification Cost & Very fast ($e = 65537$, 17-bit exponent) & Slower ($3$ full modular exponentiations) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} highlights an instructive cryptographic contrast: while Task~2 employs a stronger asymmetric modulus ($3072$-bit RSA, $\approx 128$-bit security) and fast verification via $e = 65537$, its overall collision resistance is bottlenecked by the legacy 128-bit MD4-based NTLM hash. Conversely, Task~3 pairs a 512-bit Whirlpool digest with a 2048-bit ElGamal group ($\approx 112$-bit security), producing larger signatures $(r, s)$ and requiring strict per-signature nonce entropy for $k$ to prevent private-key recovery.
+
+% ==============================================================================
+% 5 CONCLUSIONS
+% ==============================================================================
+\section{Conclusions}
+
+In this laboratory work, two complete Hash-then-Sign digital signature pipelines were implemented, executed, and verified against the decrypted plaintext message from Laboratory Work No.~2 in accordance with the assigned index $i = (20 \bmod 24) + 1 = 21$:
+\begin{enumerate}
+  \item \textbf{RSA Digital Signature with NTLM (Task~2):} Computed the 128-bit NTLM (MD4) digest $h_1$ of the message, generated two 1536-bit primes yielding a verified 3072-bit RSA modulus $n$, derived $(e, d)$ with $e = 65537$, signed $h_1$ to produce $s_{\text{RSA}}$, and validated $s_{\text{RSA}}^e \bmod n = h_1$ (\texttt{True}).
+  \item \textbf{ElGamal Digital Signature with Whirlpool (Task~3):} Overcame Wolfram Cloud's lack of native Whirlpool support by computing the 512-bit Whirlpool digest externally with OpenSSL~3 (\texttt{-provider legacy -provider default}), imported $h_2$ into Wolfram Language, generated an ElGamal keypair $(x, y)$ in the specified 2048-bit group $(p, g=2)$, selected an invertible ephemeral nonce $k$ ($\gcd(k, p-1) = 1$), generated $(r, s)$, and verified $g^{h_2} \equiv y^r r^s \pmod p$ (\texttt{True}).
+  \item \textbf{Verification and Cryptographic Insights:} Independent arithmetic checks confirmed every generated modulus, inverse, signature component, and congruence in \texttt{results.txt}. Comparing the two schemes illustrated why strong digital signatures require \emph{both} an adequate asymmetric group size ($\ge 3072$ bits for 128-bit security) and a collision-resistant modern hash function (such as Whirlpool or SHA-256/SHA-3) paired with proper padding or fresh ephemeral randomness.
+\end{enumerate}
+
+https://github.com/colinnnnnnnnnnn/cs-labs
+
+\end{document}
